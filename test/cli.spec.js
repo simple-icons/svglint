@@ -47,6 +47,33 @@ describe('CLI', () => {
 		expect(failed).toBeFalsy();
 	});
 
+	it('should fail when the requested SVG does not exist', async () => {
+		const {exitCode, stdout} = await execCli([
+			'test/svgs/does-not-exist.svg',
+			'--no-summary',
+		]);
+		expect(exitCode).toBe(5);
+		expect(stdout).toContain('No files matched the input');
+	});
+
+	it('should fail when a glob does not match any files', async () => {
+		const {exitCode} = await execCli(['test/svgs/does-not-exist-*.svg']);
+		expect(exitCode).toBe(5);
+	});
+
+	it('should fail when the input only matches a directory', async () => {
+		const {exitCode} = await execCli(['test/svgs']);
+		expect(exitCode).toBe(5);
+	});
+
+	it('should succeed when at least one input matches a file', async () => {
+		const {exitCode} = await execCli([
+			'test/svgs/does-not-exist.svg',
+			VALID_SVG,
+		]);
+		expect(exitCode).toBe(0);
+	});
+
 	it('should fail with a SVG that does not matches config', async () => {
 		const {failed, exitCode} = await execCli(
 			[INVALID_SVG],

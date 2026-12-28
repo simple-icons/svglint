@@ -24,6 +24,7 @@ const EXIT_CODES = Object.freeze({
 	unexpected: 2,
 	interrupted: 3,
 	configuration: 4,
+	noMatchingFiles: 5,
 });
 
 // Used by meow's loud reject
@@ -176,8 +177,14 @@ const loadInputFiles = (input, gitChanged) =>
 		delete configObject.ignore; // Remove ignore from config to avoid passing it to SVGLint
 		const inputFiles = await loadInputFiles(cli.input, cli.flags.gitChanged);
 		const files = inputFiles
-			.flatMap((v) => glob.sync(v, {ignore}))
+			.flatMap((v) => glob.sync(v, {ignore, nodir: true}))
 			.map((v) => path.resolve(process.cwd(), v));
+
+		if (files.length === 0) {
+			logger.error('No files matched the input');
+			process.exitCode = EXIT_CODES.noMatchingFiles;
+			return;
+		}
 
 		// Keep track so we know when every linting has finished
 		let hasErrors = false;

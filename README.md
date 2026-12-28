@@ -32,6 +32,9 @@ $ svglint --help
       --stdin       Read an SVG from stdin
 ```
 
+When file inputs resolve to no files, SVGLint reports the error and exits with
+status 5. This includes inputs where all matches are ignored by the configuration.
+
 The tool can also be used through the JS API.
 
 ```javascript
