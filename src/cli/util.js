@@ -82,7 +82,8 @@ function chunkString(string_, N) {
 		let excluded = false;
 		for (const regex of exclude) {
 			// Skip excluded matches
-			const tester = new RegExp('^' + regex.source);
+			// Group the source so `^` anchors every alternative, not just the first.
+			const tester = new RegExp('^(?:' + regex.source + ')');
 			const match = tester.exec(string_.slice(i));
 			if (match) {
 				i += match[0].length - 1;
